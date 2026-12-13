@@ -7,29 +7,31 @@ struct node
     struct node *link;
 };
 
-void add_at_end(struct node *head, int data);
-
-void add_at_pos(struct node *head, int data, int pos);
+void insert_pos(struct node **head, int data, int position);
 
 int main()
 {
     struct node *head = malloc(sizeof(struct node));
-    if (head == NULL)
-    {
-        printf("Memory allocation failed!");
-        return;
-    }
-
     head->data = 45;
     head->link = NULL;
 
-    add_at_end(head, 98);
-    add_at_end(head, 34);
+    struct node *current = malloc(sizeof(struct node));
+    current->data = 98;
+    current->link = NULL;
 
-    int data = 67;
-    int position = 3;
+    head->link = current;
 
-    add_at_pos(head, data, position);
+    current = malloc(sizeof(struct node));
+    current->data = 3;
+    current->link = NULL;
+
+    head->link->link = current;
+
+    int position = 3, data = 67;
+    insert_pos(&head, data, position);
+
+    // Displaying the nodes;
+
     struct node *ptr = head;
 
     while (ptr != NULL)
@@ -38,47 +40,63 @@ int main()
         ptr = ptr->link;
     }
 
+    // Free allocated memory;
+    while (head != NULL)
+    {
+        struct node *temp = head;
+        head = head->link;
+        free(temp);
+    }
+
     return 0;
 }
 
-void add_at_pos(struct node *head, int data, int pos)
+void insert_pos(struct node **head, int data, int position)
 {
-    struct node *ptr = head;
-    struct node *temp = malloc(sizeof(struct node));
+    struct node *newnode, *current;
 
-    temp->data = data;
-    temp->link = NULL;
-
-    pos--;
-    while (pos != 1)
+    // checking for invalid position;
+    if (position <= 0)
     {
-        ptr = ptr->link;
-        pos--;
-    }
-
-    temp->link = ptr->link;
-    ptr->link = temp;
-}
-
-void add_at_end(struct node *head, int data)
-{
-    struct node *ptr, *temp;
-
-    ptr = head;
-
-    temp = malloc(sizeof(struct node));
-    if (temp == NULL)
-    {
-        printf("Memory allocation failed");
+        printf("Invalid position\n");
         return;
     }
 
-    temp->data = data;
-    temp->link = NULL;
+    newnode = malloc(sizeof(struct node));
 
-    while (ptr->link != NULL)
+    if (newnode == NULL)
     {
-        ptr = ptr->link;
+        printf("Memory allocation failed!\n");
+        return;
     }
-    ptr->link = temp;
+
+    newnode->data = data;
+
+    // Insertion at the beginning;
+    if (position == 1)
+    {
+        newnode->link = *head;
+        *head = newnode;
+        return;
+    }
+
+    current = *head;
+
+    // Traverse to the previous node;
+    for (int i = 1; i < position - 1 && current != NULL; i++)
+    {
+        current = current->link;
+    }
+
+    // Check if position is valid;
+    if (current == NULL)
+    {
+        printf("Invalid position\n");
+        free(newnode);
+        return;
+    }
+
+    // connecting to the newnode;
+    newnode->link = current->link;
+    current->link = newnode;
 }
