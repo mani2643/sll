@@ -35,7 +35,7 @@ int main()
     head = add_beg(head, data);
     ptr = head;
 
-    while (ptr != NULL)
+    while (ptr != NULL) // deallocation of memory
     {
         printf("%d ", ptr->data);
         ptr = ptr->link;
